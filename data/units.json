@@ -1,0 +1,76 @@
+{
+  "version": "2026-12-01-unit3-v1",
+  "questionsPerAttempt": 20,
+  "units": [
+    {
+      "id": 1,
+      "title": "Identity",
+      "description": "الهوية والشخصية والتواصل",
+      "active": false,
+      "bankFile": "unit-1.json"
+    },
+    {
+      "id": 2,
+      "title": "On the move",
+      "description": "التنقل والرحلات والقرارات",
+      "active": false,
+      "bankFile": "unit-2.json"
+    },
+    {
+      "id": 3,
+      "title": "Hard sell",
+      "description": "الأعمال والتسويق واتخاذ القرارات",
+      "active": true,
+      "bankFile": "unit-3.json"
+    },
+    {
+      "id": 4,
+      "title": "Tastes",
+      "description": "الطعام والأذواق والاختيارات",
+      "active": false,
+      "bankFile": "unit-4.json"
+    },
+    {
+      "id": 5,
+      "title": "Do your best",
+      "description": "التطور والإنجاز وبذل الجهد",
+      "active": false,
+      "bankFile": "unit-5.json"
+    },
+    {
+      "id": 6,
+      "title": "Feels good",
+      "description": "المشاعر والراحة والتوازن",
+      "active": false,
+      "bankFile": "unit-6.json"
+    },
+    {
+      "id": 7,
+      "title": "The creative urge",
+      "description": "الإبداع والأفكار والفنون",
+      "active": false,
+      "bankFile": "unit-7.json"
+    },
+    {
+      "id": 8,
+      "title": "Follow the crowd?",
+      "description": "الأصدقاء والمجتمع والانتماء",
+      "active": false,
+      "bankFile": "unit-8.json"
+    },
+    {
+      "id": 9,
+      "title": "Unbelievable",
+      "description": "الدهشة والظواهر غير المألوفة",
+      "active": false,
+      "bankFile": "unit-9.json"
+    },
+    {
+      "id": 10,
+      "title": "Up the ladder",
+      "description": "الطموح والعمل والمستقبل",
+      "active": false,
+      "bankFile": "unit-10.json"
+    }
+  ]
+}
