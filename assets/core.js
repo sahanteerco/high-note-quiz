@@ -64,9 +64,9 @@
       if (typeof q.id !== 'string' || !q.id || ids.has(q.id)) throw new Error('Invalid or duplicate question ID.');
       ids.add(q.id);
       if (typeof q.prompt !== 'string' || !q.prompt.trim()) throw new Error('Missing question text: ' + q.id);
-      if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(x => typeof x !== 'string' || !x.trim())) throw new Error('Invalid choices: ' + q.id);
-      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) throw new Error('Invalid answer: ' + q.id);
-      if (accepted(q).some(x => !Number.isInteger(x) || x < 0 || x > 3) || !accepted(q).includes(q.answer)) throw new Error('Invalid accepted answers: ' + q.id);
+      if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4 || q.options.some(x => typeof x !== 'string' || !x.trim())) throw new Error('Invalid choices: ' + q.id);
+      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) throw new Error('Invalid answer: ' + q.id);
+      if (accepted(q).some(x => !Number.isInteger(x) || x < 0 || x >= q.options.length) || !accepted(q).includes(q.answer)) throw new Error('Invalid accepted answers: ' + q.id);
       if (q.passageId && !(bank.passages && bank.passages[q.passageId] && bank.passages[q.passageId].text)) throw new Error('Missing reading passage: ' + q.id);
     });
     return true;
