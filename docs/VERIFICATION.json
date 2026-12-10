@@ -1,57 +1,136 @@
 {
-  "date": "2026-12-01",
-  "contentVersion": "2026-12-01-unit3-v1",
+  "date": "2026-12-09",
+  "siteVersion": "2026-12-09-unit4-v3",
   "activeUnits": [
-    3
+    3,
+    4
   ],
-  "unit3QuestionCount": 70,
+  "featuredUnit": 4,
+  "totalQuestions": 326,
   "questionsPerAttempt": 20,
-  "readingPassages": 13,
-  "allSourceUnits": 10,
-  "allSourceQuestions": 707,
+  "totalOptions": 1186,
+  "readingPassages": 17,
+  "unit3": {
+    "unitId": 3,
+    "questionCount": 177,
+    "aliQuestions": 150,
+    "highNoteReadingQuestions": 27,
+    "readingPassages": 13,
+    "optionCount": 675,
+    "bankVersion": "2026-12-07-u3-ali150-hn27-v2",
+    "bankSHA256": "887f9e016ba95d603bd0ef2cefa7997fa071ed0851271d6341b6472bceb92c41",
+    "preservedFromPreviousRelease": true
+  },
+  "unit4": {
+    "unitId": 4,
+    "questionCount": 149,
+    "aliQuestions": 141,
+    "highNoteReadingQuestions": 8,
+    "readingPassages": 4,
+    "optionCount": 511,
+    "bankVersion": "2026-12-09-u4-ali141-hn8-v1",
+    "bankSHA256": "68a7f1ffeb4328e584a00f7453a1e624e34f8db99f5895a42e29af509acbc025",
+    "allOriginalSourceKeysPreserved": true,
+    "acceptedAnswerExtensions": 10
+  },
   "automated": {
-    "testsPassed": 14,
+    "command": "node --test qa/*.test.cjs",
+    "testsPassed": 22,
     "testsFailed": 0,
-    "randomAttempts": 5000,
-    "sampledQuestionSlots": 100000,
-    "all70QuestionsReached": true,
-    "all280ChoicePairsChecked": true
+    "unit3": {
+      "randomAttempts": 5000,
+      "sampledQuestionSlots": 100000,
+      "all177QuestionsReached": true,
+      "sampleFrequencyRange": [
+        513,
+        614
+      ],
+      "all675ChoicePairsChecked": true,
+      "bankPreservedByteForByte": true
+    },
+    "unit4": {
+      "randomAttempts": 5000,
+      "sampledQuestionSlots": 100000,
+      "all149QuestionsReached": true,
+      "sampleFrequencyRange": [
+        619,
+        738
+      ],
+      "all511ChoicePairsChecked": true,
+      "all149SourceKeysComparedWithIndependentFixture": true,
+      "sourceKeyMismatches": [],
+      "allTenAcceptedAnswerExtensionsChecked": true
+    },
+    "twoThreeAndFourChoicesSupported": true,
+    "noDuplicatesInsideAttempt": true,
+    "questionsStayInSelectedUnit": true,
+    "staleBankVersionsRejected": true,
+    "foreignUnitQuestionsRejected": true,
+    "oldUnit3VersionStillRestorable": true
+  },
+  "sourceReview": {
+    "aliQuestions": 141,
+    "highNoteReadingQuestions": 8,
+    "sourceKeysCompared": 149,
+    "keyMismatches": 0,
+    "aliRange": [
+      1,
+      141
+    ],
+    "highNoteReadingRange": [
+      58,
+      65
+    ],
+    "allSourceOptionCountsPreserved": true,
+    "allQuestionsHaveInstructionsAndArabicExplanations": true,
+    "readingPassagesLinked": 4
   },
   "browser": {
-    "desktop": {
-      "viewportWidth": 1363,
-      "passed": true
-    },
+    "desktopInspected": true,
     "mobileWidths": [
       320,
       390
     ],
-    "tabletWidths": [
-      768
+    "mobileMethod": "Responsive document inside a browser iframe at the stated CSS widths; not a physical device test.",
+    "mobileDocumentClientWidths": [
+      305,
+      375
     ],
-    "horizontalOverflowAfterFix": false,
-    "started20QuestionAttempt": true,
-    "selectedAndChangedAnswers": true,
-    "markedForReview": true,
-    "restoredAfterReload": true,
-    "crossTabSyncVerified": true,
+    "mobileDocumentScrollWidths": [
+      305,
+      375
+    ],
+    "horizontalOverflowDetected": false,
+    "displayedBankCount": 326,
+    "displayedUnit3Count": 177,
+    "displayedUnit4Count": 149,
+    "disabledUnitCards": 8,
+    "featuredCallToActionStartsUnit4": true,
+    "twentyQuestionUnit4AttemptStarted": true,
+    "twoThreeAndFourChoiceQuestionsDisplayed": true,
+    "readingQuestionHasLinkedPassage": true,
+    "readingSourceQuestionChecked": "hn-u4-q060",
     "submittedWithUnansweredWarning": true,
     "verifiedMixedResult": {
-      "correct": 1,
+      "correct": 2,
       "incorrect": 1,
-      "unanswered": 18,
-      "score": "1/20",
-      "percentage": 5
+      "unanswered": 17,
+      "score": "2/20",
+      "percentage": 10
     },
-    "reviewFiltersVerified": true,
-    "historyVerified": true,
-    "standaloneHtmlVerified": true
+    "acceptedAlternativeChecked": "ali-u4-q128, C (As long as)",
+    "errorsFilterReturnedOneCard": true,
+    "secondRandomAttemptDifferent": true,
+    "oldUnit3AttemptPreservedAcrossRelease": true,
+    "oldAttemptCheck": "Resumed a saved attempt on the December 7 site, then navigated to the new site on the same origin. The question, position, answered count and question navigation state matched.",
+    "standaloneHtmlLoadedAndResumedUnit4ReadingQuestion": true,
+    "applicationScriptErrorsObserved": [],
+    "browserExtensionMessagesExcluded": true
   },
-  "deploymentStatus": "Prepared for user publication to GitHub Pages. Not deployed to a GitHub account.",
+  "deploymentStatus": "Ready for GitHub Pages upload or update; not published to a GitHub account.",
   "notes": [
-    "All counts refer to the uploaded source file; Unit 3 has 70 rather than the requested assumption of 100.",
-    "Only Unit 3 has completed linguistic review and Arabic explanations. Other extracted units remain inactive.",
-    "Five Unit 3 questions allow additional answers as documented in the teacher reference.",
-    "No actual physical-phone or screen-reader device test was performed; responsive layout was inspected in the browser at the stated viewport widths."
+    "Unit3 remains unchanged and active. Only Units3 and4 are active.",
+    "The displayed bank version is checked per unit so the new unit does not invalidate an unchanged Unit3 attempt.",
+    "Ali99 has three valid displayed options and accepts all three; the item is retained to preserve every source question. This source limitation is documented in the teacher reference."
   ]
 }

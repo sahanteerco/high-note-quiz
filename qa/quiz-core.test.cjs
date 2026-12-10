@@ -21,7 +21,7 @@ function rngFor(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function wrongAnswer(q) { return [0, 1, 2, 3].find(choice => !core.accepted(q).includes(choice)); }
+function wrongAnswer(q) { return q.options.map((_, i) => i).find(choice => !core.accepted(q).includes(choice)); }
 function freshRaw() {
   return {
     id: 'audit-attempt', version: VERSION, unitId: bank.id, status: 'active',
@@ -30,27 +30,36 @@ function freshRaw() {
   };
 }
 
-test('Unit 3 is the complete 70-question bank, with unique IDs, four choices and reading context', () => {
+test('The new bank is exactly Ali2 Unit3 all150 plus HighNote reading-only27', () => {
   assert.equal(bank.id, 3);
-  assert.equal(bank.questions.length, 70);
+  assert.equal(bank.questions.length, 177);
   assert.equal(core.validateBank(bank), true);
-  assert.deepEqual(bank.questions.map(q => q.number).sort((a, b) => a - b), Array.from({ length: 70 }, (_, i) => i + 1));
-  assert.equal(new Set(bank.questions.map(q => q.id)).size, 70);
+  const ali = bank.questions.filter(q => q.sourceId === 'ali2');
+  const reading = bank.questions.filter(q => q.sourceId === 'highnote');
+  assert.equal(ali.length, 150);
+  assert.equal(reading.length, 27);
+  assert.deepEqual(ali.map(q => q.sourceNumber).sort((a,b)=>a-b), Array.from({length:150},(_,i)=>i+1));
+  assert.deepEqual(reading.map(q => q.sourceNumber).sort((a,b)=>a-b), Array.from({length:27},(_,i)=>i+44));
+  assert.equal(new Set(bank.questions.map(q => q.id)).size, 177);
+  assert.equal(bank.questions.reduce((sum,q)=>sum+q.options.length,0), 675);
+  assert.deepEqual([2,3,4].map(n=>bank.questions.filter(q=>q.options.length===n).length), [6,21,150]);
+  assert.equal(Object.keys(bank.passages).length, 13);
   for (const q of bank.questions) {
-    assert.equal(q.options.length, 4);
-    assert.ok(q.explanation && q.explanation.trim().length > 15, `${q.id}: explanation missing`);
-    assert.equal(q.sourceAnswer, q.answer, `${q.id}: source key was overwritten`);
+    assert.ok(q.options.length>=2 && q.options.length<=4);
+    assert.ok(q.explanation && q.explanation.trim().length>15, `${q.id}: missing explanation`);
+    assert.ok(q.instruction && q.instruction.trim(), `${q.id}: missing standalone instruction`);
+    assert.equal(q.sourceAnswer, q.answer, `${q.id}: source key mismatch`);
     assert.ok(core.accepted(q).includes(q.sourceAnswer));
-    assert.ok(!q.options.some(option => /[✅✔☑]/u.test(option)), `${q.id}: answer leak`);
-    if (q.number >= 44) {
-      assert.ok(q.passageId, `${q.id}: no reading passage`);
-      assert.ok(bank.passages[q.passageId]?.text.length > 100);
+    assert.ok(!q.options.some(option=>/[✅✔☑]/u.test(option)), `${q.id}: answer leak`);
+    if(q.sourceId === 'highnote') {
+      assert.equal(q.category,'reading');
+      assert.ok(q.passageId && bank.passages[q.passageId]?.text.length>100);
     }
   }
 });
 
-test('5,000 random attempts each have exactly 20 unique eligible questions; all 70 are reachable', () => {
-  const rng = rngFor(0x20261201);
+test('5,000 random attempts each have exactly 20 unique eligible questions; all 177 are reachable', () => {
+  const rng = rngFor(0x20261207);
   const counts = new Map(bank.questions.map(q => [q.id, 0]));
   const originalOrder = bank.questions.map(q => q.id);
   let previous = [];
@@ -68,7 +77,7 @@ test('5,000 random attempts each have exactly 20 unique eligible questions; all 
   for (const [id, frequency] of counts) assert.ok(frequency > 0, `${id} was never selected`);
   assert.deepEqual(bank.questions.map(q => q.id), originalOrder, 'Sampling mutated the master bank');
   const values = [...counts.values()];
-  console.log(`Sampling evidence: 100,000 question selections; all 70 reached; frequency range ${Math.min(...values)}–${Math.max(...values)}.`);
+  console.log(`Sampling evidence: 100,000 question selections; all 177 reached; frequency range ${Math.min(...values)}–${Math.max(...values)}.`);
 });
 
 test('A repeated RNG stream still cannot produce the identical set on the immediate next attempt', () => {
@@ -82,7 +91,7 @@ test('A repeated RNG stream still cannot produce the identical set on the immedi
 });
 
 test('Malformed sample requests and duplicate IDs fail rather than creating an invalid exam', () => {
-  for (const count of [0, -1, 1.5, 71, NaN]) assert.throws(() => core.sample(bank.questions, count));
+  for (const count of [0, -1, 1.5, bank.questions.length + 1, NaN]) assert.throws(() => core.sample(bank.questions, count));
   assert.throws(() => core.sample(null, 20));
   const repeated = bank.questions.slice(); repeated[1] = repeated[0];
   assert.throws(() => core.sample(repeated, 20), /Duplicate/);
@@ -115,17 +124,32 @@ test('Mixed grading distinguishes wrong from blank and gives one mark per correc
   assert.deepEqual(qs.map(q => q.id), result.items.map(item => item.question.id));
 });
 
-test('All 280 question-choice pairs are scored correctly, including five multi-answer items', () => {
-  const expected = { 18: [1, 2], 33: [0, 1], 42: [0, 2], 43: [0, 1], 54: [1, 2] };
-  for (const q of bank.questions) {
-    if (expected[q.number]) assert.deepEqual(q.acceptedAnswers, expected[q.number]);
-    else assert.deepEqual(core.accepted(q), [q.sourceAnswer]);
-    for (let choice = 0; choice < 4; choice += 1) {
-      const result = core.grade([q], { [q.id]: choice });
-      assert.equal(result.correct, core.accepted(q).includes(choice) ? 1 : 0, `${q.id} option ${choice}`);
-      assert.equal(result.incorrect, core.accepted(q).includes(choice) ? 0 : 1);
-      assert.equal(result.unanswered, 0);
+test('All 675 question-choice pairs grade correctly, with original two/three/four choices', () => {
+  let pairs=0;
+  for(const q of bank.questions) {
+    for(let choice=0;choice<q.options.length;choice++) {
+      const result=core.grade([q],{[q.id]:choice});
+      assert.equal(result.correct,core.accepted(q).includes(choice)?1:0,`${q.id} option${choice}`);
+      assert.equal(result.incorrect,core.accepted(q).includes(choice)?0:1);
+      assert.equal(result.unanswered,0);
+      pairs++;
     }
+    const outside=core.grade([q],{[q.id]:q.options.length});
+    assert.deepEqual([outside.correct,outside.incorrect,outside.unanswered],[0,0,1]);
+  }
+  assert.equal(pairs,675);
+});
+
+test('Two- and three-choice banks validate and reject answers for nonexistent options', () => {
+  for(const count of [2,3]) {
+    const q=bank.questions.find(q=>q.options.length===count);
+    const mini={...bank,questions:[q]};
+    assert.equal(core.validateBank(mini,1),true);
+    const bad=clone(mini);bad.questions[0].answer=count;bad.questions[0].acceptedAnswers=[count];
+    assert.throws(()=>core.validateBank(bad,1));
+    const attempt=core.createAttempt(mini,VERSION,1);
+    attempt.answers[q.id]=count;
+    assert.deepEqual(core.sanitizeAttempt(attempt,mini,VERSION,1).answers,{});
   }
 });
 
@@ -222,9 +246,9 @@ test('Invalid bank IDs, choices, answers and missing passage links fail validati
   const mutators = [
     x => { x.questions[1].id = x.questions[0].id; },
     x => { x.questions[0].id = ''; }, x => { x.questions[0].prompt = ' '; },
-    x => { x.questions[0].options.pop(); }, x => { x.questions[0].options[0] = ''; },
+    x => { x.questions[0].options = ["Only one"]; }, x => { x.questions[0].options[0] = ''; },
     x => { x.questions[0].answer = 4; }, x => { x.questions[0].answer = '1'; },
-    x => { x.questions[0].acceptedAnswers = [0]; }, x => { x.questions[0].acceptedAnswers = [1, -1]; },
+    x => { x.questions[0].acceptedAnswers = [(x.questions[0].answer + 1) % x.questions[0].options.length]; }, x => { x.questions[0].acceptedAnswers = [1, -1]; },
     x => { x.questions[43].passageId = 'missing'; }
   ];
   for (const change of mutators) {

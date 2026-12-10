@@ -37,13 +37,13 @@ for unit in config['units']:
         if not isinstance(question.get('prompt'), str) or not question['prompt'].strip():
             raise SystemExit(f'Missing prompt: {qid}')
         options = question['options']
-        if len(options) != 4 or any(not isinstance(option, str) or not option.strip() for option in options):
-            raise SystemExit(f'Four nonempty choices required: {qid}')
+        if not 2 <= len(options) <= 4 or any(not isinstance(option, str) or not option.strip() for option in options):
+            raise SystemExit(f'Two to four nonempty choices required: {qid}')
         answer = question['answer']
         allowed = question.get('acceptedAnswers', [answer])
-        if type(answer) is not int or answer not in range(4) or not allowed or answer not in allowed:
+        if type(answer) is not int or answer not in range(len(options)) or not allowed or answer not in allowed:
             raise SystemExit(f'Invalid answer: {qid}')
-        if any(type(value) is not int or value not in range(4) for value in allowed):
+        if any(type(value) is not int or value not in range(len(options)) for value in allowed):
             raise SystemExit(f'Invalid acceptedAnswers: {qid}')
         if not question.get('explanation'):
             raise SystemExit(f'Arabic explanation required before activation: {qid}')

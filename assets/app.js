@@ -37,6 +37,7 @@
     } catch (_) { storageWorks = false; }
   }
   function bankFor(id) { return data.banks[String(id)]; }
+  function versionFor(id) { return bankFor(id).version || data.version; }
   function unitFor(id) { return data.units.find(unit => unit.id === id); }
   function questionList(attempt) {
     const lookup = new Map(bankFor(attempt.unitId).questions.map(q => [q.id, q]));
@@ -48,7 +49,7 @@
   }
   function safeAttempt(raw, completed) {
     if (!raw || !canStart(raw.unitId)) return null;
-    return core.sanitizeAttempt(raw, bankFor(raw.unitId), data.version, data.questionsPerAttempt, completed);
+    return core.sanitizeAttempt(raw, bankFor(raw.unitId), versionFor(raw.unitId), data.questionsPerAttempt, completed);
   }
   function countAnswers(attempt) { return attempt.questionIds.filter(id => Number.isInteger(attempt.answers[id])).length; }
   function saveActive() {
@@ -128,8 +129,8 @@
     const total = activeUnits.reduce((sum, unit) => sum + bankFor(unit.id).questions.length, 0);
     if ($('#bank-count')) $('#bank-count').textContent = total;
     if ($('#available-unit-count')) $('#available-unit-count').textContent = activeUnits.length;
-    if ($('#availability-label')) $('#availability-label').textContent = activeUnits.length === 1 ? 'وحدة واحدة متاحة' : activeUnits.length + ' وحدات متاحة';
-    if ($('#units-availability-text')) $('#units-availability-text').textContent = activeUnits.length === 1 && activeUnits[0].id === 3 ? 'الوحدة الثالثة متاحة الآن. ستفتح الوحدات الأخرى عند تفعيلها.' : 'اختر من الوحدات المتاحة وابدأ تدريبك. ستفتح الوحدات الأخرى عند تفعيلها.';
+    if ($('#availability-label')) $('#availability-label').textContent = activeUnits.length === 1 ? 'وحدة واحدة متاحة' : activeUnits.length === 2 ? 'وحدتان متاحتان' : activeUnits.length + ' وحدات متاحة';
+    if ($('#units-availability-text')) $('#units-availability-text').textContent = activeUnits.length === 2 && canStart(3) && canStart(4) ? 'الوحدتان الثالثة والرابعة متاحتان الآن. اختر الوحدة لبدء اختبار مستقل من 20 سؤالا.' : 'اختر من الوحدات المتاحة وابدأ تدريبك. ستفتح الوحدات الأخرى عند تفعيلها.';
     if ($('#attempt-count')) $('#attempt-count').textContent = history.length;
     $('#units-grid').innerHTML = data.units.map(unit => {
       const available = canStart(unit.id);
@@ -141,7 +142,17 @@
         ${available ? `<button type="button" class="button button-primary" data-action="start" data-unit="${unit.id}">ابدأ الاختبار</button>` : '<button type="button" class="button button-locked" disabled>غير مفعلة</button>'}</div>
       </article>`;
     }).join('');
-    $('#start-unit-3').disabled = !canStart(3);
+    const featured = activeUnits.find(unit => unit.id === data.featuredUnitId) || activeUnits[0];
+    const startButton = $('#start-featured-unit');
+    startButton.disabled = !featured;
+    if (featured) {
+      startButton.dataset.unit = featured.id;
+      const ordinal = { 3: 'الثالثة', 4: 'الرابعة' }[featured.id] || featured.id;
+      $('#featured-button-label').textContent = 'ابدأ اختبار الوحدة ' + ordinal;
+      $('#featured-unit-label').textContent = 'UNIT ' + String(featured.id).padStart(2, '0');
+      $('#featured-unit-name').textContent = featured.title;
+      $('#featured-unit-number').textContent = String(featured.id).padStart(2, '0');
+    }
     const banner = $('#resume-banner');
     if (active) {
       banner.hidden = false;
@@ -161,7 +172,7 @@
       const proceed = await confirmDialog('بدء محاولة جديدة؟', 'لديك محاولة لم تسلم بعد. ستستبدلها هذه الخطوة بعشرين سؤالا عشوائيا جديدا.', 'ابدأ محاولة جديدة', 'الاحتفاظ بالمحاولة');
       if (!proceed) return;
     }
-    active = core.createAttempt(bankFor(id), data.version, data.questionsPerAttempt, previous || []);
+    active = core.createAttempt(bankFor(id), versionFor(id), data.questionsPerAttempt, previous || []);
     saveActive();
     showView('quiz');
   }

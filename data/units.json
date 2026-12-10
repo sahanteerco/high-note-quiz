@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-07-u3-ali150-hn27-v2",
+  "version": "2026-12-09-unit4-v3",
   "questionsPerAttempt": 20,
   "units": [
     {
@@ -27,7 +27,7 @@
       "id": 4,
       "title": "Tastes",
       "description": "الطعام والأذواق والاختيارات",
-      "active": false,
+      "active": true,
       "bankFile": "unit-4.json"
     },
     {
@@ -72,5 +72,6 @@
       "active": false,
       "bankFile": "unit-10.json"
     }
-  ]
+  ],
+  "featuredUnitId": 4
 }
